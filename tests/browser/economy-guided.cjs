@@ -155,7 +155,7 @@ async function guided(page, id) {
   }
   await next();
   assert.equal(await heading.textContent(),steps[3]);
-  assert.equal(await page.getByRole('link',{name:/경제 탐구 공유 기록하기/}).getAttribute('href'),'listening.html?task=economy');
+  assert.equal(await page.getByRole('link',{name:/발표 피드백 쓰기/}).getAttribute('href'),'listening.html?task=economy');
   for (const field of ['#practicePlan','#practiceResult','#role','#reflection','#peerLearning']) assert.equal(await page.locator(field).count(),0);
   await page.getByText('인쇄 전 점검',{exact:true}).click();
   assert(await page.getByRole('group',{name:'인쇄 전 확인할 내용'}).isVisible());

@@ -390,9 +390,9 @@ function economyStep4Editor(set) {
     `<section class="economy-write">${economyTitleInput(set,true)}
       <p>이 화면에서 선생님에게 자동 제출되지는 않아요. PDF로 저장해 선생님이 안내한 곳에 올리세요.</p>
       <p id="economy-ready" class="field-hint" aria-live="polite"></p></section>
-    <section class="economy-write"><h2>친구 보고서 읽고 피드백 남기기</h2>
-      <p>친구 보고서를 읽고 새로 알게 된 점과 내 생각을 공유 기록에 적어요. 함께 이야기했다면 내가 한 역할과 배려도 그곳에 기록해요.</p>
-      <a href="listening.html?task=economy" target="_blank" rel="noopener">경제 탐구 공유 기록하기 (새 탭)</a>
+    <section class="economy-write"><h2>친구 발표에 한 줄 피드백 남기기</h2>
+      <p>발표에서 인상 깊었던 부분과 그 이유를 한 문장으로 적어요.</p>
+      <a href="listening.html?task=economy" target="_blank" rel="noopener">발표 피드백 쓰기 (새 탭)</a>
     </section>
     ${old ? `<details class="supplement"><summary>이 보고서에 이전에 쓴 실천·공유 기록</summary><p>기존 기록은 그대로 보관되어 있어요. 이번 보고서 PDF에는 넣지 않아요.</p>${old}</details>` : ''}
     <details class="supplement"><summary>인쇄 전 점검</summary>
