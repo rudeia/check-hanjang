@@ -29,7 +29,7 @@ const example = '정류장에 턱이 있는 사례를 들어 이동이 어려운
     assert(await page.locator('#home').isVisible());
     await page.screenshot({ path: join(out, 'home.png'), fullPage: true });
     await page.click('a[href="#human"]');
-    assert(await page.locator('#workspace').isVisible());
+    await page.locator('#workspace').waitFor({ state: 'visible' });
     await page.screenshot({ path: join(out, 'activity.png'), fullPage: true });
     for (let stage = 0; stage < 3; stage++) await page.click('[data-next]');
     const [popup] = await Promise.all([
