@@ -11,7 +11,9 @@
   const fields = [
     ['feedback', '어떤 부분이 인상 깊었나요?', economy
       ? '기억에 남은 자료나 설명을 하나 골라, 왜 인상 깊었는지 한 문장으로 적어요.'
-      : '기억에 남은 사례나 해결 방안을 하나 골라, 왜 인상 깊었는지 한 문장으로 적어요.'],
+      : '기억에 남은 사례나 해결 방안을 하나 골라, 왜 인상 깊었는지 한 문장으로 적어요.', economy
+      ? '관광객 수와 가게 매출을 따로 보여 줘서, 관광객이 늘어도 매출이 꼭 같이 늘지는 않는다는 점이 이해됐어요.'
+      : '정류장으로 가는 길에 계단이 있는 사진을 보여 줘서, 휠체어를 타는 사람이 버스를 타기 전부터 어려움을 겪는다는 점이 와닿았어요.'],
     ['question', '더 궁금한 점이 있나요? (선택)', '친구에게 묻고 싶은 질문이 있다면 하나만 적어요.']
   ];
   const legacyFields = economy ? [
@@ -140,9 +142,11 @@
     status(`${oldNumber} → ${number}(으)로 학번을 바꿨어요. 작성 내용은 그대로 보관했어요.`);
   };
   window.addEventListener('resize', resizeFields);
-  const renderFields = list => list.map(([key, title, hint]) =>
-    `<div class="field"><label for="${key}">${title}</label>${hint ? `<p id="${key}-hint" class="field-hint">${hint}</p>` : ''}
-    <textarea id="${key}" name="${key}" maxlength="6000"${hint ? ` aria-describedby="${key}-hint"` : ''} rows="3"></textarea></div>`).join('');
+  const renderFields = list => list.map(([key, title, hint, example]) => {
+    const description = hint ? `<p id="${key}-hint" class="field-hint">${hint}${example ? `<br><q>${esc(example)}</q>` : ''}</p>` : '';
+    return `<div class="field"><label for="${key}">${title}</label>${description}
+    <textarea id="${key}" name="${key}" maxlength="6000"${hint ? ` aria-describedby="${key}-hint"` : ''} rows="3"></textarea></div>`;
+  }).join('');
   const legacyTitle = economy ? '이전에 쓴 피드백' : '이전에 쓴 발표 정리';
   $('note-fields').innerHTML = renderFields(fields) +
     `<details id="legacy-note-fields" class="supplement" hidden><summary>${legacyTitle}</summary>${renderFields(legacyFields)}</details>`;

@@ -63,6 +63,11 @@ const example = '정류장에 턱이 있는 사례를 들어 이동이 어려운
     await openNote('검수-02');
     assert(await page.locator('#legacy-note-fields').isHidden());
     assert.equal(await page.locator('#note-fields textarea:visible').count(), 2);
+    const cue = page.locator('#feedback-hint q');
+    assert(await cue.isVisible());
+    const suggestedFeedback = await cue.textContent();
+    assert.match(suggestedFeedback, /휠체어/);
+    assert.equal(await page.inputValue('#feedback'), '');
     await page.getByLabel('더 궁금한 점이 있나요? (선택)').fill('보행로를 바꾸는 데 누가 참여하나요?');
     await save();
     assert.match(await page.locator('#feedback-status').textContent(), /초안/);
@@ -88,6 +93,7 @@ const example = '정류장에 턱이 있는 사례를 들어 이동이 어려운
       assert(printedText.includes(previous[field]), field);
     }
     assert(printedText.includes(example));
+    assert(!printedText.includes(suggestedFeedback));
     assert(!printedText.includes('· 초안'));
     await page.pdf({ path: join(out, 'notes.pdf'), format: 'A4', printBackground: true });
     await page.emulateMedia({ media: 'print' });
