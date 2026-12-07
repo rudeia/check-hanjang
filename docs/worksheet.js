@@ -401,7 +401,8 @@ function finalEditor() {
     prompt('posterTitle') + checklist('인쇄 전 확인할 내용', CHECKLIST) +
     checklist('발표 전 스스로 점검하기', taskRehearsal(), CHECKLIST.length) +
     `<section class="worksheet-section thought"><h2>활동 돌아보기</h2>${reflectionKeys().map(prompt).join('')}</section>` +
-    `<p class="print-note">돌아보기에서 쓴 글도 ${productName()} 아래에 함께 인쇄돼요. 내용이 길면 다음 장으로 이어져요.</p>`;
+    `<p class="print-note">돌아보기에서 쓴 글도 ${productName()} 아래에 함께 인쇄돼요. 내용이 길면 다음 장으로 이어져요.</p>
+    <p><a href="listening.html?task=human" target="_blank" rel="noopener">친구 발표에 한 줄 피드백 남기기 (새 탭)</a></p>`;
 }
 
 function renderProgress() {

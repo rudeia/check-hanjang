@@ -7,40 +7,42 @@
   const activityLabel = economy ? '경제 탐구 보고서' : '보이는 탐구, 말하는 사회 · 인권';
   const itemLabel = '발표';
   const $ = id => document.getElementById(id);
-  const notesTitle = economy ? '친구 발표에 한 줄 피드백 남기기' : '친구의 발표, 내 말로 한 장';
-  const fields = economy ? [
-    ['feedback', '어떤 부분이 인상 깊었나요?', '기억에 남은 자료나 설명을 하나 골라, 왜 인상 깊었는지 한 문장으로 적어요.'],
+  const notesTitle = '친구 발표에 한 줄 피드백 남기기';
+  const fields = [
+    ['feedback', '어떤 부분이 인상 깊었나요?', economy
+      ? '기억에 남은 자료나 설명을 하나 골라, 왜 인상 깊었는지 한 문장으로 적어요.'
+      : '기억에 남은 사례나 해결 방안을 하나 골라, 왜 인상 깊었는지 한 문장으로 적어요.'],
     ['question', '더 궁금한 점이 있나요? (선택)', '친구에게 묻고 싶은 질문이 있다면 하나만 적어요.']
-  ] : [
-    ['problem', '01 어떤 문제나 변화를 다뤘나요?', '발표자가 주목한 문제·변화와 영향을 받는 사람이나 지역을 적어요.'],
-    ['evidence', '02 어떤 자료가 근거였나요?', '기억에 남는 수치·사례와 자료의 출처를 함께 적어요. 확인하지 못한 내용은 그렇게 표시해요.'],
-    ['explanation', '03 발표자는 어떻게 설명했나요?', '문제의 원인이나 변화의 과정을 내 말로 연결해 정리해요.'],
-    ['solution', '04 어떤 해결 방안을 제안했나요?', '누가 무엇을 어떻게 바꾸자는 제안인지 적어요. 발표에 없었다면 “제시하지 않음”으로 적어도 돼요.'],
-    ['learning', '05 새롭게 알게 된 점은 무엇인가요?', '발표를 듣기 전과 비교해 새로 알게 된 점이나 달라진 생각을 적어요.'],
-    ['question', '06 더 묻고 싶은 점이 있나요? (선택)', '이해가 안 된 부분이나 함께 생각해 보고 싶은 질문을 남겨요.']
   ];
   const legacyFields = economy ? [
     ['evidence', '살펴본 수치·설명·제안'], ['learning', '새로 알게 된 점'],
     ['opinion', '내 생각과 이유'], ['collaboration', '함께 이야기하며 내가 한 일'],
     ['problem', '경제 현상'], ['explanation', '경제 개념 설명'], ['solution', '제안 정리']
-  ] : [];
+  ] : [
+    ['problem', '발표에서 다룬 문제'], ['evidence', '자료와 근거'],
+    ['explanation', '발표자의 설명'], ['solution', '발표에서 제안한 해결 방안'],
+    ['learning', '새로 알게 된 점']
+  ];
   const allFields = [...fields,...legacyFields];
   const fieldKeys = ['topic',...allFields.map(f=>f[0])];
-  const optionalEconomyKeys = new Set(['feedback', ...legacyFields.map(([key]) => key)]);
-  const completeFeedback = n => !economy || Boolean(n.feedback?.trim() ||
-    (n.evidence?.trim() && n.learning?.trim() && n.opinion?.trim()));
-  document.title = `${activityLabel} · ${economy ? '발표 피드백' : '공유 기록'} · 체크 한장`;
+  const optionalKeys = new Set(['feedback', ...legacyFields.map(([key]) => key)]);
+  function completeFeedback(note) {
+    if (note.feedback?.trim()) return true;
+    if (economy) return Boolean(note.evidence?.trim() && note.learning?.trim() && note.opinion?.trim());
+    // Earlier human-rights records were saved without a separate completion check.
+    return note.feedback === undefined || legacyFields.some(([key]) => note[key]?.trim());
+  }
+  document.title = `${activityLabel} · 발표 피드백 · 체크 한장`;
   document.querySelector('[data-activity-title]').textContent = activityLabel;
   document.querySelector('[data-notes-title]').textContent = notesTitle;
-  document.querySelector('[data-notes-intro]').textContent = economy
-    ? '친구의 경제 탐구 발표를 듣고 인상 깊었던 부분과 그 이유를 적어요.'
-    : '친구의 인권 발표를 듣고 핵심 내용과 내 생각을 정리해요. 기존 발표 기록은 옮기거나 바꾸지 않고 이곳에 보관해요.';
+  document.querySelector('[data-notes-intro]').textContent =
+    `친구의 ${economy ? '경제' : '인권'} 탐구 발표를 듣고 인상 깊었던 부분과 그 이유를 적어요.`;
   const blank = () => ({version: 1, activity, listener: '', records: [], draft: null});
   let state = blank(), active = null, blocked = false, raw = '';
   const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function validNote(n) {
     return n && typeof n.number === 'string' && n.number.trim() && n.number.length <= 30 &&
-      fieldKeys.every(k => (economy && optionalEconomyKeys.has(k) && n[k] === undefined) ||
+      fieldKeys.every(k => (optionalKeys.has(k) && n[k] === undefined) ||
         (typeof n[k] === 'string' && n[k].length <= (k === 'topic' ? 200 : 6000)));
   }
   function valid(s) {
@@ -66,7 +68,7 @@
     return {number: active, ...Object.fromEntries(fieldKeys.map(k => [k, $(k).value]))};
   }
   function saveDraft() { if (active) { state.draft = readForm(); return persist(); } return true; }
-  const recordTitle = n => n.topic || (economy ? '발표 피드백' : `제목 없는 ${itemLabel}`);
+  const recordTitle = n => n.topic || '발표 피드백';
   function list() {
     $('record-count').textContent = state.records.length;
     $('empty-list').hidden = state.records.length > 0;
@@ -86,14 +88,12 @@
     $('active-number').textContent = number; $('edit-presenter').value = number;
     $('editor-empty').hidden = true; $('note-form').hidden = false;
     for (const key of fieldKeys) $(key).value = note?.[key] || '';
-    if (economy) {
-      const previousFeedback = $('legacy-note-fields');
-      previousFeedback.hidden = !legacyFields.some(([key]) => note?.[key]?.trim());
-      previousFeedback.open = false;
-    }
+    const previousFeedback = $('legacy-note-fields');
+    previousFeedback.hidden = !legacyFields.some(([key]) => note?.[key]?.trim());
+    previousFeedback.open = false;
     $('draft-status').textContent = note ? '기록 이어 쓰기' : '새 기록';
-    list(); resizeFields(); $(economy ? 'feedback' : 'topic').focus();
-    status(economy ? `${number} 친구의 발표에 피드백을 남겨요.` : `${number} ${itemLabel}를 정리하고 있어요.`);
+    list(); resizeFields(); $('feedback').focus();
+    status(`${number} 친구의 발표에 피드백을 남겨요.`);
   }
   const hasContent = n => fieldKeys.some(k => n[k]?.trim());
   function upsert(n) {
@@ -104,15 +104,15 @@
     if (!active || blocked) return false;
     const note = readForm();
     if (!hasContent(note)) {
-      status(economy ? '발표에서 인상 깊었던 부분을 적어 주세요.' : '읽은 내용이나 주제를 한 가지 이상 적어 주세요.');
-      $(economy ? 'feedback' : 'topic').focus();
+      status('발표에서 인상 깊었던 부분을 적어 주세요.');
+      $('feedback').focus();
       return false;
     }
     upsert(note); state.draft = null;
     const ok = persist(); list();
     $('draft-status').textContent = ok ? '이 기기에 저장됨' : '기기 저장 실패';
     if (ok && !completeFeedback(note)) status('초안으로 저장했어요. 인상 깊었던 부분과 이유를 적으면 피드백이 완성돼요.');
-    else if (ok) status(`${active} ${itemLabel} ${economy ? '피드백' : '기록'}을 저장했어요. 다음 친구 학번을 입력하거나 목록에서 다른 기록을 열어 보세요.`);
+    else if (ok) status(`${active} 발표 피드백을 저장했어요. 다음 친구 학번을 입력하거나 목록에서 다른 기록을 열어 보세요.`);
     return ok;
   }
   function resizeFields() {
@@ -143,20 +143,19 @@
   const renderFields = list => list.map(([key, title, hint]) =>
     `<div class="field"><label for="${key}">${title}</label>${hint ? `<p id="${key}-hint" class="field-hint">${hint}</p>` : ''}
     <textarea id="${key}" name="${key}" maxlength="6000"${hint ? ` aria-describedby="${key}-hint"` : ''} rows="3"></textarea></div>`).join('');
+  const legacyTitle = economy ? '이전에 쓴 피드백' : '이전에 쓴 발표 정리';
   $('note-fields').innerHTML = renderFields(fields) +
-    (economy ? `<details id="legacy-note-fields" class="supplement" hidden><summary>이전에 쓴 피드백</summary>${renderFields(legacyFields)}</details>` : '');
-  if (economy) {
-    document.querySelector('#open-note button').textContent = '피드백 작성하기';
-    $('presenter').placeholder = '발표한 친구의 학번';
-    document.querySelector('#editor-empty .step-kicker').textContent = '발표 피드백';
-    document.querySelector('#editor-empty h2').textContent = '누구의 발표를 들었나요?';
-    document.querySelector('#editor-empty h2 + p').textContent = '발표한 친구의 학번을 입력하세요.';
-    document.querySelector('#note-form .note-title-row .step-kicker').textContent = '발표 피드백';
-    document.querySelector('label[for="topic"]').textContent = '발표 주제 (선택)';
-    $('topic').placeholder = '발표에서 다룬 주제';
-    document.querySelector('#note-form button[type="submit"]').textContent = '피드백 저장하기';
-    $('next-note').textContent = '저장하고 다음 친구로';
-  }
+    `<details id="legacy-note-fields" class="supplement" hidden><summary>${legacyTitle}</summary>${renderFields(legacyFields)}</details>`;
+  document.querySelector('#open-note button').textContent = '피드백 작성하기';
+  $('presenter').placeholder = '발표한 친구의 학번';
+  document.querySelector('#editor-empty .step-kicker').textContent = '발표 피드백';
+  document.querySelector('#editor-empty h2').textContent = '누구의 발표를 들었나요?';
+  document.querySelector('#editor-empty h2 + p').textContent = '발표한 친구의 학번을 입력하세요.';
+  document.querySelector('#note-form .note-title-row .step-kicker').textContent = '발표 피드백';
+  document.querySelector('label[for="topic"]').textContent = '발표 주제 (선택)';
+  $('topic').placeholder = '발표에서 다룬 주제';
+  document.querySelector('#note-form button[type="submit"]').textContent = '피드백 저장하기';
+  $('next-note').textContent = '저장하고 다음 친구로';
 
   $('listener').value = state.listener;
   $('listener').addEventListener('input', () => { if (!blocked) { state.listener = $('listener').value; persist(); } });
@@ -200,11 +199,11 @@
   function preparePrint() {
     if (blocked) return;
     if (active && hasContent(readForm())) { upsert(readForm()); state.draft = null; persist(); list(); }
-    $('notes-print').innerHTML = `<header class="print-intro"><p>체크 한장 · ${activityLabel}</p><h1>${notesTitle}</h1><p>작성자 학번: ${esc(state.listener || '미입력')} · ${itemLabel} ${state.records.length}건</p></header>` + state.records.map((n, i) => `<article class="printed-note"><header><p>${itemLabel} ${i+1} / ${state.records.length} · 친구 학번 ${esc(n.number)}${completeFeedback(n) ? '' : ' · 초안'}</p><h2>${esc(recordTitle(n))}</h2></header>${allFields.filter(([k]) => !economy || n[k]?.trim()).map(([k,title]) => `<section><h3>${title}</h3><p>${esc(n[k] || '작성하지 않음')}</p></section>`).join('')}</article>`).join('');
+    $('notes-print').innerHTML = `<header class="print-intro"><p>체크 한장 · ${activityLabel}</p><h1>${notesTitle}</h1><p>작성자 학번: ${esc(state.listener || '미입력')} · ${itemLabel} ${state.records.length}건</p></header>` + state.records.map((n, i) => `<article class="printed-note"><header><p>${itemLabel} ${i+1} / ${state.records.length} · 친구 학번 ${esc(n.number)}${completeFeedback(n) ? '' : ' · 초안'}</p><h2>${esc(recordTitle(n))}</h2></header>${allFields.filter(([k]) => n[k]?.trim()).map(([k,title]) => `<section><h3>${title}</h3><p>${esc(n[k])}</p></section>`).join('')}</article>`).join('');
   }
   function exportAll() {
     preparePrint();
-    if (!state.records.length) { status(economy ? '피드백을 저장한 뒤 PDF로 모을 수 있어요.' : '읽은 내용을 저장한 뒤 PDF로 모을 수 있어요.'); return; }
+    if (!state.records.length) { status('피드백을 저장한 뒤 PDF로 모을 수 있어요.'); return; }
     status('인쇄창에서 대상을 “PDF로 저장”으로 선택하세요. 이 활동의 모든 기록이 하나의 PDF에 들어갑니다.');
     window.print();
   }

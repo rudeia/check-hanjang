@@ -94,7 +94,7 @@ const r=await c.newPage();await r.goto(base+'#human');await r.fill('#topic','인
 // Unsaved conflicted draft must not disappear when switching activities.
 await p.evaluate(()=>{location.hash='#economy'});await p.waitForFunction(()=>location.hash==='#human');assert.equal(await p.inputValue('#topic'),'인권 오래된 창');assert.equal(await p.evaluate(()=>activeTask()),'human');
 // distinct listening record for same number
-for(const [task,topic,field] of [['human','인권 공유','#problem'],['economy','경제 공유','#feedback']]){await q.goto(base+'listening.html?task='+task);await q.fill('#presenter','101');await q.click('#open-note button');await q.fill('#topic',topic);await q.fill(field,topic+' 기록');await q.click('#note-form button[type=submit]');}
+for(const [task,topic] of [['human','인권 공유'],['economy','경제 공유']]){await q.goto(base+'listening.html?task='+task);await q.fill('#presenter','101');await q.click('#open-note button');await q.fill('#topic',topic);await q.fill('#feedback',topic+' 기록');await q.click('#note-form button[type=submit]');}
 await q.goto(base+'listening.html?task=human');await q.fill('#presenter','101');await q.click('#open-note button');assert.equal(await q.inputValue('#topic'),'인권 공유');
 await q.getByRole('link',{name:'체크 한장 대문으로 가기'}).click();
 await q.locator('#home').waitFor();
